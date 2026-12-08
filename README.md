@@ -1,5 +1,5 @@
 # ArcadeOS - modern retro-gaming
-### This is an OS, that *WILL* have translation layers for some retro consoles (like PS1, NES, etc.)
+### This is an OS, that *WILL* have emulators for some retro consoles (like PS1, NES, etc.)
 
 ## Build and run with qemu (qemu and OVMF are requared)
 ```bash

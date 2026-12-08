@@ -50,7 +50,7 @@ udevadm settle
 mkfs.fat -F 32 -n ARCADEOS "$part_device"
 
 mount "$part_device" /mnt
-cp -r bootloader/esp/* /mnt/
+cp -r esp/* /mnt/
 umount /mnt
 
 echo "=== COMPLETED ==="

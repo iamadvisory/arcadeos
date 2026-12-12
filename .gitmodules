@@ -1,3 +1,6 @@
-[submodule "posix-uefi"]
-	path = posix-uefi
-	url = https://gitlab.com/bztsrc/posix-uefi
+[submodule "third_party/limine-protocol"]
+	path = third_party/limine-protocol
+	url = https://github.com/Limine-Bootloader/limine-protocol.git
+[submodule "third_party/limine-12.11.3"]
+	path = third_party/limine-12.11.3
+	url = https://github.com/Limine-Bootloader/Limine.git

@@ -1,1 +1,0 @@
--include hidden.h -I ../picoefi/include -nostdinc -I . -I libc-compat -I ../limine-protocol/include -I ../flanterm/src -I ../libfdt/src -I '/home/iamadvisory/Projects/ArcadeOS/third_party/limine-12.11.3/common-uefi-x86-64/..' -isystem ../freestanding-c-hdrs/include  -DCOM_OUTPUT=false -DE9_OUTPUT=false -DFLANTERM_IN_FLANTERM -MD -MP -DUEFI

@@ -54,6 +54,23 @@ void draw_rgba_pic_at(const BootInfo *boot_info, const uint8_t *pic, uint32_t pi
     }
 }
 
+void scroll(const BootInfo *boot_info, volatile uint32_t *fb) {
+    if (boot_info->height >= 8 && cursor_y + 8 > boot_info->height) {
+                uint32_t stride = boot_info->pixels_per_scan_line;
+                for (uint32_t row = 0; row + 8 < boot_info->height; row++) {
+                    for (uint32_t col = 0; col < boot_info->width; col++) {
+                        fb[(uint64_t)row * stride + col] = fb[(uint64_t)(row + 8) * stride + col];
+                    }
+                }
+                for (uint32_t row = boot_info->height - 8; row < boot_info->height; row++) {
+                    for (uint32_t col = 0; col < boot_info->width; col++) {
+                        fb[(uint64_t)row * stride + col] = 0x00000000u;
+                    }
+                }
+                cursor_y = boot_info->height - 8;
+            }
+}
+
 void write(const BootInfo *boot_info, const uint8_t font[128][8], const char *text) {
    if (!boot_info || !boot_info->framebuffer_base || !font || !text) {
         return;
@@ -67,6 +84,8 @@ void write(const BootInfo *boot_info, const uint8_t font[128][8], const char *te
 
         if (symbol == '\n') {
             cursor_y += 8;
+            scroll(boot_info, fb);
+
             cursor_x = 0;
             continue;
         }
@@ -76,6 +95,8 @@ void write(const BootInfo *boot_info, const uint8_t font[128][8], const char *te
         }
         if (cursor_x + 8 > boot_info->width) {
             cursor_y += 8;
+            scroll(boot_info, fb); 
+
             cursor_x = 0;
         }
         

@@ -177,7 +177,7 @@ int main(int argc, char **argv) {
         mmap_size = buffer_capacity;
         status = BS->GetMemoryMap(&mmap_size, mmap, &map_key, &descriptor_size, &descriptor_ver);
         if (!EFI_ERROR(status)) {
-            info.mmap_size = (uint64_t)mmap_size;
+            info.mmap_addr = (uint64_t)mmap;
             info.mmap_size = (uint64_t)mmap_size;
             info.mmap_descriptor_size = (uint64_t)descriptor_size;
             info.mmap_descriptor_ver = descriptor_ver;

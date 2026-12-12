@@ -5,7 +5,8 @@ static uint32_t cursor_x = 0;
 static uint32_t cursor_y = 0;
 const uint32_t white = 0x00FFFFFF;
 
-void draw_background(const BootInfo *boot_info, uint32_t colour) {
+void draw_background(const BootInfo *boot_info, uint32_t colour)
+{
     if (boot_info && boot_info->framebuffer_base != 0) {
        volatile uint32_t *fb = (volatile uint32_t *)(uintptr_t)boot_info->framebuffer_base;
         for (uint32_t y = 0; y < boot_info->height; y++) {
@@ -17,7 +18,8 @@ void draw_background(const BootInfo *boot_info, uint32_t colour) {
     }
 }
 
-void draw_rgba_pic_at(const BootInfo *boot_info, const uint8_t *pic, uint32_t pic_width, uint32_t pic_height, uint32_t dst_x, uint32_t dst_y) {
+void draw_rgba_pic_at(const BootInfo *boot_info, const uint8_t *pic, uint32_t pic_width, uint32_t pic_height, uint32_t dst_x, uint32_t dst_y)
+{
     if (!boot_info || !boot_info->framebuffer_base || !pic) {
         return;
     }
@@ -54,7 +56,8 @@ void draw_rgba_pic_at(const BootInfo *boot_info, const uint8_t *pic, uint32_t pi
     }
 }
 
-void scroll(const BootInfo *boot_info, volatile uint32_t *fb) {
+void scroll(const BootInfo *boot_info, volatile uint32_t *fb)
+{
     if (boot_info->height >= 8 && cursor_y + 8 > boot_info->height) {
                 uint32_t stride = boot_info->pixels_per_scan_line;
                 for (uint32_t row = 0; row + 8 < boot_info->height; row++) {
@@ -71,7 +74,8 @@ void scroll(const BootInfo *boot_info, volatile uint32_t *fb) {
             }
 }
 
-void write(const BootInfo *boot_info, const uint8_t font[128][8], const char *text) {
+void write(const BootInfo *boot_info, const uint8_t font[128][8], const char *text)
+{
    if (!boot_info || !boot_info->framebuffer_base || !font || !text) {
         return;
    }

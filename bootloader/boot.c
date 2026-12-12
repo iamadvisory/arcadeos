@@ -1,12 +1,12 @@
-/*** 
- * ArcadeOS bootloader 
-***/
+/*
+ * ArcadeOS bootloader
+ */
 
 #include "../uefi/uefi.h"
 #include "../libs/boot_info.h"
 #include <stdint.h>
 
-// ELF64 defines and structs
+/* ELF64 defines and structs */
 #define ELFMAG      "\177ELF"
 #define SELFMAG     4
 #define EI_CLASS    4       /* file class byte index */
@@ -50,8 +50,9 @@ typedef struct {
     uint64_t p_align;       /* segment alignment */
 } Elf64_Phdr;
 
-// load an ELF executable
-int main(int argc, char **argv) {
+/* load an ELF executable */
+int main(int argc, char **argv)
+{
     (void)argc;
     (void)argv;
     FILE *f;
@@ -61,13 +62,13 @@ int main(int argc, char **argv) {
     Elf64_Phdr *phdr;
     uintptr_t entry;
     int i;
-    // GOP
+    /* GOP */
     efi_guid_t gop_guid = EFI_GRAPHICS_OUTPUT_PROTOCOL_GUID;
     efi_gop_t *gop = NULL;
     efi_status_t status = BS->LocateProtocol(&gop_guid, NULL, (void **)&gop);
     
     
-    BootInfo info = {0};
+    BootInfo info = { 0 };
 
     if (!EFI_ERROR(status) && gop && gop->Mode && gop->Mode->Information) {
         info.framebuffer_base = (uint64_t)gop->Mode->FrameBufferBase;
@@ -80,15 +81,15 @@ int main(int argc, char **argv) {
 
     printf("=== ARCADEOS BOOTLOADER ===\n");
 
-    // load the file
+    /* load the file */
     printf("[BOOT] Opening the kernel file...\n");
-    if((f = fopen("\\EFI\\ArcadeOS\\kernel.elf", "r"))) {
+    if ((f = fopen("\\EFI\\ArcadeOS\\kernel.elf", "r"))) {
         fseek(f, 0, SEEK_END);
         size = ftell(f);
         printf("[BOOT] Kernel size is: %li\n", size);
         fseek(f, 0, SEEK_SET);
         buff = malloc(size + 1);
-        if(!buff) {
+        if (!buff) {
             fprintf(stderr, "[ERR] Unable to allocate memory!\n");
             return 1;
         }
@@ -101,22 +102,21 @@ int main(int argc, char **argv) {
         fclose(f);
     } else {
         fprintf(stderr, "[ERR] Unable to open file!\n");
-        return 0;
+        return 1;
     }
 
     elf = (Elf64_Ehdr *)buff;
-    if(!memcmp(elf->e_ident, ELFMAG, SELFMAG) &&
+    if (!memcmp(elf->e_ident, ELFMAG, SELFMAG) &&
         elf->e_ident[EI_CLASS] == ELFCLASS64 &&
         elf->e_ident[EI_DATA] == ELFDATA2LSB &&
         elf->e_type == ET_EXEC &&
         elf->e_machine == EM_MACH &&                
         elf->e_phnum > 0) { 
-            for(phdr = (Elf64_Phdr *)(buff + elf->e_phoff), i = 0;
+        for (phdr = (Elf64_Phdr *)(buff + elf->e_phoff), i = 0;
                 i < elf->e_phnum;
                 i++, phdr = (Elf64_Phdr *)((uint8_t *)phdr + elf->e_phentsize)) {
-                    if(phdr->p_type == PT_LOAD) {
-                        printf("ELF segment %p %d bytes (bss %d bytes)\n", phdr->p_vaddr, phdr->p_filesz,
-                            phdr->p_memsz - phdr->p_filesz);
+                    if (phdr->p_type == PT_LOAD) {
+                        printf("ELF segment %p %d bytes (bss %d bytes)\n", phdr->p_vaddr, phdr->p_filesz, phdr->p_memsz - phdr->p_filesz);
                         memcpy((void*)phdr->p_vaddr, buff + phdr->p_offset, phdr->p_filesz);
                         memset((void*)(phdr->p_vaddr + phdr->p_filesz), 0, phdr->p_memsz - phdr->p_filesz);
                     }
@@ -124,7 +124,7 @@ int main(int argc, char **argv) {
             entry = elf->e_entry;
     } else {
         fprintf(stderr, "[ERR] Not a valid ELF executable for this architecture!\n");
-        return 0;
+        return 1;
     }
 
     free(buff);
@@ -137,7 +137,7 @@ int main(int argc, char **argv) {
     }
     printf("\n");
 
-    // get memoty map
+    /* get memoty map */
     efi_memory_descriptor_t *mmap = NULL;
     uintn_t mmap_size = 0;
     uintn_t map_key = 0;
@@ -171,7 +171,7 @@ int main(int argc, char **argv) {
 
     printf("[BOOT] ELF entry point %p\n", (void *)(uintptr_t)entry);
 
-    // exit UEFI boot services
+    /* exit UEFI boot services */
     status = BS->ExitBootServices(IM, map_key);
     if (EFI_ERROR(status) && mmap != NULL) {
         mmap_size = buffer_capacity;
@@ -185,7 +185,7 @@ int main(int argc, char **argv) {
         }
     }
 
-    // execute the kernel
+    /* execute the kernel */
     typedef void (* __attribute__((sysv_abi)) kernel_entry_t)(const BootInfo *);
     kernel_entry_t kentry = (kernel_entry_t)(uintptr_t)entry;
     kentry(&info);

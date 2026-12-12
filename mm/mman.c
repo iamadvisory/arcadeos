@@ -1,4 +1,6 @@
-/*** WORK IN PROGRESS ***/
+/*
+ * WORK IN PROGRESS 
+ */
 
 #include <stdint.h>
 #include "../libs/boot_info.h"
@@ -13,7 +15,8 @@ typedef struct {
     uint64_t Attribute;
 } desc_t;
 
-void pmm_init(BootInfo *boot_info) {
+void pmm_init(BootInfo *boot_info)
+{
     if (!boot_info || !boot_info->mmap_addr || boot_info->mmap_descriptor_size == 0) return;
 
     uint8_t *ptr = (uint8_t *)(uintptr_t)boot_info->mmap_addr;

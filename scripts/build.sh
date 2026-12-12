@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -9,50 +9,54 @@ if [[ "$(basename "$ROOT")" != "ArcadeOS" ]]; then
   exit 1
 fi
 
-echo "=== Cleaning bootloader ==="
-cd bootloader
-make clean
+LIMINE_DIR="$ROOT/third_party/limine-12.11.3"
+BOOTX64="$LIMINE_DIR/bin/BOOTX64.EFI"
+KERNEL_ELF="$ROOT/build/kernel.elf"
+ESP_IMG="$ROOT/build/esp.img"
 
-echo "=== Building bootloader ==="
-make
-
-echo "=== Cleaning kernel ==="
-cd ../kernel
-make clean
+if [[ ! -f "$BOOTX64" ]]; then
+  echo "=== Building bootloader ==="
+  (
+    cd "$LIMINE_DIR"
+    ./configure --enable-uefi-x86-64
+    make -j"$(nproc)"
+  )
+fi
 
 echo "=== Building kernel ==="
-make
-
-cd "$ROOT"
+(
+  cd "$ROOT/kernel"
+  make clean
+  make -j"$(nproc)"
+)
 
 echo "=== Preparing EFI directory ==="
-mkdir -p $ROOT/esp/EFI/BOOT
-mkdir -p $ROOT/esp/EFI/ArcadeOS
+mkdir -p "$ROOT/build" "$ROOT/esp/EFI/BOOT" "$ROOT/esp/EFI/ArcadeOS"
 
-cp $ROOT/build/kernel.elf $ROOT/esp/EFI/ArcadeOS/kernel.elf
-cp $ROOT/build/boot $ROOT/esp/EFI/BOOT/BOOTX64.EFI
+cp "$KERNEL_ELF" "$ROOT/esp/EFI/ArcadeOS/kernel.elf"
+cp "$BOOTX64" "$ROOT/esp/EFI/BOOT/BOOTX64.EFI"
 
 echo "=== Creating EFI disk image ==="
-rm -f $ROOT/build/esp.img
+rm -f "$ESP_IMG"
 
-dd if=/dev/zero of=$ROOT/build/esp.img bs=1M count=64 status=progress
-mkfs.fat -F 32 -n ARCADEOS $ROOT/build/esp.img
+dd if=/dev/zero of="$ESP_IMG" bs=1M count=64 status=progress
+mkfs.fat -F 32 -n ARCADEOS "$ESP_IMG"
 
 echo "=== Copying EFI files ==="
-mmd -i $ROOT/build/esp.img ::/EFI
-mmd -i $ROOT/build/esp.img ::/EFI/BOOT
-mmd -i $ROOT/build/esp.img ::/EFI/ArcadeOS
+mmd -i "$ESP_IMG" ::/EFI
+mmd -i "$ESP_IMG" ::/EFI/BOOT
+mmd -i "$ESP_IMG" ::/EFI/ArcadeOS
 
-mcopy -i $ROOT/build/esp.img \
-    $ROOT/esp/EFI/BOOT/BOOTX64.EFI \
-    ::/EFI/BOOT/
+mcopy -i "$ESP_IMG" "$ROOT/esp/EFI/BOOT/BOOTX64.EFI" ::/EFI/BOOT/
+mcopy -i "$ESP_IMG" "$ROOT/esp/EFI/ArcadeOS/kernel.elf" ::/EFI/ArcadeOS/
 
-mcopy -i $ROOT/build/esp.img \
-    $ROOT/esp/EFI/ArcadeOS/kernel.elf \
-    ::/EFI/ArcadeOS/
+if [[ -f "$ROOT/esp/limine.conf" ]]; then
+  mcopy -i "$ESP_IMG" "$ROOT/esp/limine.conf" ::/
+fi
 
 echo "=== Verifying EFI image ==="
-mdir -i $ROOT/build/esp.img ::/EFI/BOOT/
-mdir -i $ROOT/build/esp.img ::/EFI/ArcadeOS/
+mdir -i "$ESP_IMG" ::/
+mdir -i "$ESP_IMG" ::/EFI/BOOT/
+mdir -i "$ESP_IMG" ::/EFI/ArcadeOS/
 
 echo "=== Build Completed! ==="

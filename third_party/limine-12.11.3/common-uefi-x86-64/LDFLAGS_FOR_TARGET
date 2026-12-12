@@ -1,0 +1,1 @@
+ -nostdlib -z max-page-size=0x1000 -z noexecstack --gc-sections -m elf_x86_64 -pie -z text --hash-style=gnu -z pack-relative-relocs

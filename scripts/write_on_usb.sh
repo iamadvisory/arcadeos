@@ -9,8 +9,8 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-if [[ "$(basename "$ROOT")" != "ArcadeOS" ]]; then
-  echo "Error: project root must be ArcadeOS." >&2
+if [[ "$(basename "$ROOT")" != "arcadeos" ]]; then
+  echo "Error: project root must be arcadeos." >&2
   exit 1
 fi
 

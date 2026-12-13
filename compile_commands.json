@@ -1,0 +1,107 @@
+[
+  {
+    "file": "kernel.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "--target=x86_64-elf",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-fno-pic",
+      "-mno-red-zone",
+      "-mcmodel=small",
+      "-Wall",
+      "-Wextra",
+      "-I../third_party/Flanterm/src",
+      "-I../third_party/Flanterm/src/flanterm_backends/",
+      "-I../third_party/limine-protocol/include/",
+      "-c",
+      "kernel.c",
+      "-o",
+      "../build/kernel.o"
+    ],
+    "directory": "/home/iamadvisory/Projects/arcadeos/kernel",
+    "output": "../build/kernel.o"
+  },
+  {
+    "file": "assets.s",
+    "arguments": [
+      "/usr/bin/nasm",
+      "-f",
+      "elf64",
+      "assets.s",
+      "-o",
+      "../build/assets.o"
+    ],
+    "directory": "/home/iamadvisory/Projects/arcadeos/kernel",
+    "output": "../build/assets.o"
+  },
+  {
+    "file": "../third_party/Flanterm/src/flanterm.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "--target=x86_64-elf",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-fno-pic",
+      "-mno-red-zone",
+      "-mcmodel=small",
+      "-Wall",
+      "-Wextra",
+      "-I../third_party/Flanterm/src",
+      "-I../third_party/Flanterm/src/flanterm_backends/",
+      "-I../third_party/limine-protocol/include/",
+      "-c",
+      "../third_party/Flanterm/src/flanterm.c",
+      "-o",
+      "../build/flanterm.o"
+    ],
+    "directory": "/home/iamadvisory/Projects/arcadeos/kernel",
+    "output": "../build/flanterm.o"
+  },
+  {
+    "file": "../mm/mem.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "--target=x86_64-elf",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-fno-pic",
+      "-mno-red-zone",
+      "-mcmodel=small",
+      "-Wall",
+      "-Wextra",
+      "-I../third_party/Flanterm/src",
+      "-I../third_party/Flanterm/src/flanterm_backends/",
+      "-I../third_party/limine-protocol/include/",
+      "-c",
+      "../mm/mem.c",
+      "-o",
+      "../build/mem.o"
+    ],
+    "directory": "/home/iamadvisory/Projects/arcadeos/kernel",
+    "output": "../build/mem.o"
+  },
+  {
+    "file": "../third_party/Flanterm/src/flanterm_backends/fb.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "--target=x86_64-elf",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-fno-pic",
+      "-mno-red-zone",
+      "-mcmodel=small",
+      "-Wall",
+      "-Wextra",
+      "-I../third_party/Flanterm/src",
+      "-I../third_party/Flanterm/src/flanterm_backends/",
+      "-I../third_party/limine-protocol/include/",
+      "-c",
+      "../third_party/Flanterm/src/flanterm_backends/fb.c",
+      "-o",
+      "../build/flanterm/fb.o"
+    ],
+    "directory": "/home/iamadvisory/Projects/arcadeos/kernel",
+    "output": "../build/flanterm/fb.o"
+  }
+]

@@ -8,7 +8,9 @@ CFLAGS = --target=x86_64-elf \
          -fno-pic \
          -mno-red-zone \
          -mcmodel=small \
-         -Wall -Wextra
+         -Wall -Wextra \
+		 -I../third_party/Flanterm/src \
+		 -I../third_party/Flanterm/src/flanterm_backends/ -I../third_party/limine-protocol/include/
 
 ASFLAGS = -f elf64
 LDFLAGS = -nostdlib -static -T linker.ld
@@ -21,13 +23,23 @@ all: ../build/kernel.elf
 ../build/kernel.o: kernel.c
 	$(CC) $(CFLAGS) -c kernel.c -o ../build/kernel.o
 
-../build/fb.o: ../libs/fb.c
-	$(CC) $(CFLAGS) -c ../libs/fb.c -o ../build/fb.o
+../build/flanterm.o: ../third_party/Flanterm/src/flanterm.c
+	$(CC) $(CFLAGS) -c ../third_party/Flanterm/src/flanterm.c -o ../build/flanterm.o
 
-../build/kernel.elf: ../build/kernel.o ../build/assets.o ../build/fb.o linker.ld
-	$(LD) $(LDFLAGS) ../build/kernel.o ../build/assets.o ../build/fb.o -o ../build/kernel.elf
+../build/flanterm/fb.o: ../third_party/Flanterm/src/flanterm_backends/fb.c
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) -c ../third_party/Flanterm/src/flanterm_backends/fb.c -o ../build/flanterm/fb.o
+
+../build/mem.o: ../mm/mem.c
+	$(CC) $(CFLAGS) -c ../mm/mem.c -o ../build/mem.o
+
+../build/kprint.o: ../kernel/kprint.c
+	$(CC) $(CFLAGS) -c ../kernel/kprint.c -o ../build/kprint.o
+
+../build/kernel.elf: ../build/kernel.o ../build/assets.o ../build/flanterm.o ../build/flanterm/fb.o ../build/mem.o ../build/kprint.o linker.ld
+	$(LD) $(LDFLAGS) ../build/kernel.o ../build/assets.o ../build/flanterm.o ../build/flanterm/fb.o ../build/mem.o ../build/kprint.o -o ../build/kernel.elf
 
 clean:
-	rm -f ../build/kernel.o ../build/assets.o ../build/fb.o kernel.elf
+	rm -f ../build/kernel.o ../build/assets.o ../build/flanterm.o ../build/flanterm/fb.o ../build/mem.o ../build/kprint.o ../build/kernel.elf
 
 .PHONY: all clean

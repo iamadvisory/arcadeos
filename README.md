@@ -8,6 +8,7 @@ Contributor guidelines: [rules.md](docs/rules.md)
 ```bash
 git clone [https://github.com/iamadvisory/arcadeos](https://github.com/iamadvisory/arcadeos)
 cd arcadeos
+mkdir build
 ./scripts/build.sh
 ./scripts/run.sh
 ```
@@ -15,6 +16,7 @@ cd arcadeos
 ```bash
 git clone [https://github.com/iamadvisory/arcadeos](https://github.com/iamadvisory/arcadeos)
 cd arcadeos
+mkdir build
 ./scripts/build.sh
 ./scripts/write_on_usb.sh
 ```

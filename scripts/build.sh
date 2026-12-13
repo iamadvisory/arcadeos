@@ -4,8 +4,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-if [[ "$(basename "$ROOT")" != "ArcadeOS" ]]; then
-  echo "Error: project root must be ArcadeOS." >&2
+if [[ "$(basename "$ROOT")" != "arcadeos" ]]; then
+  echo "Error: project root must be arcadeos." >&2
   exit 1
 fi
 
@@ -17,10 +17,13 @@ ESP_IMG="$ROOT/build/esp.img"
 if [[ ! -f "$BOOTX64" ]]; then
   echo "=== Building bootloader ==="
   (
-    cd "$LIMINE_DIR"
-    ./configure --enable-uefi-x86-64
-    make -j"$(nproc)"
-  )
+  cd "$LIMINE_DIR"
+  if [[ ! -x "./configure" ]]; then
+    ./bootstrap
+  fi
+  ./configure --enable-uefi-x86-64
+  make -j"$(nproc)"
+)
 fi
 
 echo "=== Building kernel ==="
